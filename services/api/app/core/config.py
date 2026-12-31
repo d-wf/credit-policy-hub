@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     app_name: str = "credit-policy-hub"
     app_env: str = "local"
     log_level: str = "INFO"
+    cors_origins: list[str] = ["http://localhost:3000"]
     database_url: str = "postgresql+psycopg://policy_hub:policy_hub_dev@localhost:5432/credit_policy"
     redis_url: str = "redis://localhost:6379/0"
 
