@@ -7,3 +7,5 @@ node_modules/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+*.egg-info/
+next-env.d.ts
