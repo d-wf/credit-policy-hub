@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.ingestion import DocumentChunk, PolicyDocument, chunk_document
@@ -20,7 +20,7 @@ class IngestResponse(BaseModel):
 
 
 @router.post("/ingest", response_model=IngestResponse)
-def ingest_document(payload: IngestRequest) -> IngestResponse:
+def ingest_document(payload: IngestRequest, request: Request) -> IngestResponse:
     try:
         chunks, redactions = chunk_document(
             payload.document,
@@ -29,6 +29,8 @@ def ingest_document(payload: IngestRequest) -> IngestResponse:
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    request.app.state.search_service.index_chunks(chunks)
 
     return IngestResponse(
         doc_id=payload.document.doc_id,
