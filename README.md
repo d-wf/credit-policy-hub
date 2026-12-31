@@ -1,5 +1,7 @@
 # credit-policy-hub
 
+[![CI](https://github.com/d-wf/credit-policy-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/d-wf/credit-policy-hub/actions/workflows/ci.yml)
+
 Internal search and Q&A desk for credit underwriting manuals, risk policies, and BCB/CMN regulatory circulars. Built so analysts get exact clause citations without sending borrower PII to external LLM APIs.
 
 ## Architecture
@@ -13,21 +15,24 @@ flowchart LR
     DB --> RERANK["Reranker + LLM"]
 ```
 
-## Planned Layout
+## Repository Layout
 
 ```text
 credit-policy-hub/
 ├── apps/
-│   └── web/                  # Next.js (TypeScript strict) analyst UI + SSE citations
+│   └── web/                  # Next.js 15 (TypeScript strict) analyst UI + SSE citations
+├── infra/
+│   └── postgres/init.sql     # pgvector extension + policy_chunks table (vector + tsvector)
 ├── services/
 │   └── api/
 │       ├── app/
-│       │   ├── api/          # FastAPI routers (health, documents, query SSE)
-│       │   ├── core/         # Config, logging, Redis & Postgres clients
+│       │   ├── api/          # FastAPI routers (health, documents, search, query SSE)
+│       │   ├── core/         # Config, Redis/in-memory query cache, rate limiter
+│       │   ├── generation/   # Grounded answer synthesis with clause citations
 │       │   ├── ingestion/    # Policy chunking & metadata extraction
-│       │   ├── privacy/      # CPF/CNPJ/account masking before LLM calls
-│       │   └── retrieval/    # Hybrid search (pgvector + tsvector) & reranking
-│       └── tests/            # pytest unit and integration suite
+│       │   ├── privacy/      # CPF, numeric/alphanumeric CNPJ, account & email masking
+│       │   └── retrieval/    # Hybrid search (pgvector + tsvector), RRF & reranking
+│       └── tests/            # pytest unit and API suite
 └── docker-compose.yml
 ```
 
@@ -42,4 +47,11 @@ credit-policy-hub/
 ```bash
 cp .env.example .env
 docker compose up --build
+```
+
+### Run Checks
+
+```bash
+cd services/api && ruff check . && mypy app tests && pytest
+cd apps/web && npm run typecheck && npm run build
 ```
